@@ -67,7 +67,7 @@ export default function App() {
 
       <div style={{display: "flex", justifyContent: "flex-end"}}>
         <form style={{display: "flex", alignItems: "center", gap: 8}}>
-          <p>Элементов на странице: { partSize }</p>
+          <p>Элементов на странице:</p>
           <select value={partSize} onChange={(e) => setPartSize(Number(e.target.value))}>
             <option id="0" value={PART_SIZE}>{PART_SIZE}</option>
             <option id="1" value="20">20</option>

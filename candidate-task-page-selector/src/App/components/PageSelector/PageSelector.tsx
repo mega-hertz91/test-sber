@@ -124,18 +124,11 @@ export default function PageSelector({
     clearItemsHandler();
   }
 
-  // Получение ближайшей подходящей страницы при изменении количества страниц
-  const getNearPageIndex = (pageIndex: number) => {
-    if (pageIndex < 0) pageIndex = 0;
-    if (pageIndex > pagesCount - 1) pageIndex = pagesCount - 1;
-    return pageIndex;
-  }
-
   // Сброс текущей страницы при изменении обработчика нажатия или количества страниц
   useEffect(() => {
     handleClearItems();
-    handleAddItems(Math.floor((lastCount - 1) / partSize), partSize);
-    setCurrentPageIndex(Math.floor((lastCount - 1) / partSize));
+    handleAddItems(Math.ceil(lastCount / partSize) - 1, partSize);
+    setCurrentPageIndex(Math.ceil(lastCount / partSize) - 1);
   }, [resetTrigger, partSize]);
 
   // Нажатие на кнопку Показать больше
@@ -168,7 +161,7 @@ export default function PageSelector({
     setCurrentPageIndex(pageIndex);
 
     // История последнего индекса
-    setLastCount((pageIndex + 1) * partSize);
+    setLastCount((pageIndex + 1) * partSize > filteredElementsCount! ? filteredElementsCount! : (pageIndex + 1) * partSize);
 
     // Показать PART_SIZE элементов
     handleClearItems();
@@ -285,7 +278,7 @@ export default function PageSelector({
           className={`page-selector__selector_right-arrow ${
             currentPageNumber === pagesCount ? "disabled-arrow" : ""
           }`}
-          onClick={() => handlePageClick(maxPage)}
+          onClick={() => handlePageClick(pagesCount - 1)}
           disabled={currentPageNumber === pagesCount}
         >
           {ArrowIcon}{ArrowIcon}
