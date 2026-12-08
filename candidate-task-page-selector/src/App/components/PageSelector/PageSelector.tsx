@@ -143,6 +143,7 @@ export default function PageSelector({
   /** Получить список отображаемых страниц между максимальной и минимальной */
   const getDisplayablePages = () => {
     let pagesArr: number[] = [];
+
     for (let pageNumber = minPage; pageNumber <= maxPage; pageNumber++) {
       pagesArr.push(pageNumber);
     }
@@ -190,8 +191,8 @@ export default function PageSelector({
       <div className="page-selector__button-wrapper">
         <button
           className="page-selector__button-wrapper_button"
-          onClick={handleShowMoreClick}
           disabled={isShowMoreLoading || currentPageNumber === pagesCount}
+          onClick={handleShowMoreClick}
         >
           {isShowMoreLoading ? <Loader /> : "Показать больше"}
         </button>
@@ -200,6 +201,17 @@ export default function PageSelector({
         </div>
       </div>
       <div className="page-selector__selector">
+        <button
+          aria-label="В начало"
+          title="В начало"
+          className={`page-selector__selector_left-arrow ${
+            currentPageNumber === 1 ? "disabled-arrow" : ""
+          }`}
+          onClick={() => handlePageClick(0)}
+          disabled={currentPageNumber === 1}
+        >
+          {ArrowIcon}{ArrowIcon}
+        </button>
         <button
           className={`page-selector__selector_left-arrow ${
             currentPageNumber === 1 ? "disabled-arrow" : ""
@@ -251,6 +263,17 @@ export default function PageSelector({
           disabled={currentPageNumber === pagesCount}
         >
           {ArrowIcon}
+        </button>
+        <button
+          aria-label="В конец"
+          title="В конец"
+          className={`page-selector__selector_right-arrow ${
+            currentPageNumber === pagesCount ? "disabled-arrow" : ""
+          }`}
+          onClick={() => handlePageClick(maxPage)}
+          disabled={currentPageNumber === pagesCount}
+        >
+          {ArrowIcon}{ArrowIcon}
         </button>
       </div>
     </div>
