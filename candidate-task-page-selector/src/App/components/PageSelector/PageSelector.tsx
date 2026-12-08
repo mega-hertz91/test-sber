@@ -89,6 +89,8 @@ type PageSelectorProps = {
   resetTrigger: Date;
   /** Видна ли разметка */
   isVisible?: boolean;
+  /** Состояние загрузки основного контента */
+  isShowMoreLoading?: boolean;
 };
 
 /** Выбор страницы */
@@ -99,6 +101,7 @@ export default function PageSelector({
   filteredElementsCount,
   resetTrigger,
   isVisible,
+  isShowMoreLoading,
 }: PageSelectorProps) {
   // Индекс текущей страницы
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
@@ -112,9 +115,7 @@ export default function PageSelector({
     getPagesParams(currentPageNumber, pagesCount);
 
   async function handleAddItems(page: number, size: number) {
-    setIsShowMoreLoading(true);
     await addItemsHandler(page, PART_SIZE);
-    setIsShowMoreLoading(false);
   }
 
   async function handleClearItems() {
@@ -127,8 +128,6 @@ export default function PageSelector({
     handleAddItems(0, PART_SIZE);
     setCurrentPageIndex(0);
   }, [resetTrigger]);
-
-  const [isShowMoreLoading, setIsShowMoreLoading] = useState<boolean>(false);
 
   // Нажатие на кнопку Показать больше
   const handleShowMoreClick = async () => {
@@ -186,13 +185,13 @@ export default function PageSelector({
   return (
     <div
       className="page-selector"
-      style={{ display: isVisible ? "flex" : "none" }}
+      style={{ display: isVisible ? "flex" : "none", pointerEvents: isShowMoreLoading ? "none" : "auto", opacity: isShowMoreLoading ? 0.5 : 1 }}
     >
       <div className="page-selector__button-wrapper">
         <button
           className="page-selector__button-wrapper_button"
           onClick={handleShowMoreClick}
-          disabled={isShowMoreLoading}
+          disabled={isShowMoreLoading || currentPageNumber === pagesCount}
         >
           {isShowMoreLoading ? <Loader /> : "Показать больше"}
         </button>
