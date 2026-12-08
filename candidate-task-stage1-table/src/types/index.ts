@@ -1,9 +1,11 @@
+export type UserStatus = "Работает" | "В отпуске" | "Уволен" | "На испытательном сроке"
+
 export type User = {
   id: number;
   fullName: string;
   department: string;
   hireDate: string;
-  status: string;
+  status: UserStatus;
 }
 
 export type Response<T> = {
