@@ -14,9 +14,13 @@
   background-color: #e0e0e0;
   border-radius: 4px;
   width: 100%;
-  height: 0.975em;
-  margin: 0.5em 0;
+  height: 1rem;
+  margin: 0.5rem 0;
   animation-name: skeleton-loading;
   animation-duration: .7s;
   animation-iteration-count: infinite;
+
+  &:nth-last-child(1) {
+    margin-bottom: 0;
+  }
 }

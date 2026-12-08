@@ -2,8 +2,7 @@ import React, { useEffect, useReducer, useRef, useState } from 'react'
 
 function Skeleton() {
   return (
-    <div className="skeleton">
-    </div>
+    <div className="skeleton"></div>
   )
 }
 
