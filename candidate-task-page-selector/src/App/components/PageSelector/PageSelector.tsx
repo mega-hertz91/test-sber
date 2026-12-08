@@ -5,8 +5,6 @@ import { SortData } from "../../shared/types";
 
 /** Возможное количество отображаемых страниц слева и справа от текущей */
 const PAGES_RANGE = 2;
-/** Количество отображаемых элементов на одной странице */
-const PART_SIZE = 20;
 
 /** Получение параметров селектора: минимальная и максимальная отображаемые страницы, флаг отображения многоточий слева и справа  */
 function getPagesParams(currentPage: number, pagesCount: number) {
@@ -82,7 +80,7 @@ type PageSelectorProps = {
   /** Обработчик очистки списка */
   clearItemsHandler: () => void;
   /** Обработчик добавления элементов в список */
-  addItemsHandler: (page: number, size: number) => Promise<void>;
+  addItemsHandler: (page: number, size: number, scroll: 'top' | 'bottom') => Promise<void>;
   /** Количество отфильтрованных элементов */
   filteredElementsCount: number | undefined;
   /** Триггер для сброса списка */
@@ -91,6 +89,8 @@ type PageSelectorProps = {
   isVisible?: boolean;
   /** Состояние загрузки основного контента */
   isShowMoreLoading?: boolean;
+  /** Размер части элементов */
+  partSize: number;
 };
 
 /** Выбор страницы */
@@ -102,20 +102,22 @@ export default function PageSelector({
   resetTrigger,
   isVisible,
   isShowMoreLoading,
+  partSize,
 }: PageSelectorProps) {
   // Индекс текущей страницы
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
+  const [lastCount, setLastCount] = useState<number>(partSize);
 
   // Количество страниц
-  const pagesCount = Math.ceil((filteredElementsCount ?? 0) / PART_SIZE);
+  const pagesCount = Math.ceil((filteredElementsCount ?? 0) / partSize);
   // Номер текущей страницы
   const currentPageNumber = currentPageIndex + 1;
 
   const { minPage, maxPage, isShowLeftEllispes, isShowRightEllispes } =
     getPagesParams(currentPageNumber, pagesCount);
 
-  async function handleAddItems(page: number, size: number) {
-    await addItemsHandler(page, PART_SIZE);
+  async function handleAddItems(page: number, size: number, scroll: 'top' | 'bottom' = 'top') {
+    await addItemsHandler(page, partSize, scroll);
   }
 
   async function handleClearItems() {
@@ -125,9 +127,9 @@ export default function PageSelector({
   // Сброс текущей страницы при изменении обработчика нажатия или количества страниц
   useEffect(() => {
     handleClearItems();
-    handleAddItems(0, PART_SIZE);
-    setCurrentPageIndex(0);
-  }, [resetTrigger]);
+    handleAddItems(Math.ceil(lastCount / partSize) - 1, partSize);
+    setCurrentPageIndex(Math.ceil(lastCount / partSize) - 1);
+  }, [resetTrigger, partSize]);
 
   // Нажатие на кнопку Показать больше
   const handleShowMoreClick = async () => {
@@ -136,13 +138,17 @@ export default function PageSelector({
 
     setCurrentPageIndex(nextPage);
 
+    // История последнего индекса
+    setLastCount((currentPageIndex + 1) * partSize);
+
     // Добавить PART_SIZE элементов
-    handleAddItems(nextPage, PART_SIZE);
+    handleAddItems(nextPage, partSize, 'bottom');
   };
 
   /** Получить список отображаемых страниц между максимальной и минимальной */
   const getDisplayablePages = () => {
     let pagesArr: number[] = [];
+
     for (let pageNumber = minPage; pageNumber <= maxPage; pageNumber++) {
       pagesArr.push(pageNumber);
     }
@@ -154,9 +160,12 @@ export default function PageSelector({
   const handlePageClick = (pageIndex: number) => {
     setCurrentPageIndex(pageIndex);
 
+    // История последнего индекса
+    setLastCount((pageIndex + 1) * partSize > filteredElementsCount! ? filteredElementsCount! : (pageIndex + 1) * partSize);
+
     // Показать PART_SIZE элементов
     handleClearItems();
-    handleAddItems(pageIndex, PART_SIZE);
+    handleAddItems(pageIndex, partSize);
   };
 
   /** Обработчик уменьшения страницы */
@@ -178,7 +187,7 @@ export default function PageSelector({
   const ellipsesLayout = <div>...</div>;
 
   const displayedCount = Math.min(
-    (currentPageIndex + 1) * PART_SIZE,
+    (currentPageIndex + 1) * partSize,
     filteredElementsCount ?? 0
   );
 
@@ -190,8 +199,8 @@ export default function PageSelector({
       <div className="page-selector__button-wrapper">
         <button
           className="page-selector__button-wrapper_button"
-          onClick={handleShowMoreClick}
           disabled={isShowMoreLoading || currentPageNumber === pagesCount}
+          onClick={handleShowMoreClick}
         >
           {isShowMoreLoading ? <Loader /> : "Показать больше"}
         </button>
@@ -200,6 +209,17 @@ export default function PageSelector({
         </div>
       </div>
       <div className="page-selector__selector">
+        <button
+          aria-label="В начало"
+          title="В начало"
+          className={`page-selector__selector_left-arrow ${
+            currentPageNumber === 1 ? "disabled-arrow" : ""
+          }`}
+          onClick={() => handlePageClick(0)}
+          disabled={currentPageNumber === 1}
+        >
+          {ArrowIcon}{ArrowIcon}
+        </button>
         <button
           className={`page-selector__selector_left-arrow ${
             currentPageNumber === 1 ? "disabled-arrow" : ""
@@ -251,6 +271,17 @@ export default function PageSelector({
           disabled={currentPageNumber === pagesCount}
         >
           {ArrowIcon}
+        </button>
+        <button
+          aria-label="В конец"
+          title="В конец"
+          className={`page-selector__selector_right-arrow ${
+            currentPageNumber === pagesCount ? "disabled-arrow" : ""
+          }`}
+          onClick={() => handlePageClick(pagesCount - 1)}
+          disabled={currentPageNumber === pagesCount}
+        >
+          {ArrowIcon}{ArrowIcon}
         </button>
       </div>
     </div>
