@@ -17,6 +17,7 @@ function generatePageItems(page: number, size: number): MockItem[] {
   const start = page * size;
   const end = Math.min(start + size, TOTAL_ITEMS);
   const items: MockItem[] = [];
+
   for (let i = start; i < end; i++) {
     items.push({ id: `item-${i}`, page, index: i });
   }
@@ -40,8 +41,7 @@ export default function App() {
   const addItemsHandler = useCallback(async (page: number, size: number) => {
     setIsPending(true);
     await delay(300 + Math.random() * 700);
-    const newItems = generatePageItems(page, size);
-    setItems((prev) => [...prev, ...newItems]);
+    setItems((prev) => [...prev, ...generatePageItems(page, size)]);
     setIsPending(false);
   }, []);
 
@@ -65,7 +65,7 @@ export default function App() {
       >
         {!isPending && items.length === 0 && <i>Нет загруженных элементов</i>}
         {items.map((item) => (
-          <div key={item.id}>
+          <div key={item.index}>
             Элемент #{item.index} <b>(страница {item.page + 1})</b>
           </div>
         ))}

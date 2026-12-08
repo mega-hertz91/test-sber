@@ -101,6 +101,7 @@ export default function PageSelector({
   filteredElementsCount,
   resetTrigger,
   isVisible,
+  isShowMoreLoading,
 }: PageSelectorProps) {
   // Индекс текущей страницы
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
@@ -114,9 +115,7 @@ export default function PageSelector({
     getPagesParams(currentPageNumber, pagesCount);
 
   async function handleAddItems(page: number, size: number) {
-    setIsShowMoreLoading(true);
     await addItemsHandler(page, PART_SIZE);
-    setIsShowMoreLoading(false);
   }
 
   async function handleClearItems() {
@@ -129,8 +128,6 @@ export default function PageSelector({
     handleAddItems(0, PART_SIZE);
     setCurrentPageIndex(0);
   }, [resetTrigger]);
-
-  const [isShowMoreLoading, setIsShowMoreLoading] = useState<boolean>(false);
 
   // Нажатие на кнопку Показать больше
   const handleShowMoreClick = async () => {
