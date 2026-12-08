@@ -9,7 +9,12 @@ export type User = {
 }
 
 export type Response<T> = {
-  success: boolean,
-  data: T,
-  error?: string,
+  success: boolean;
+  data: T;
+  error?: string;
+}
+
+export type SortOrder = {
+  field: keyof User;
+  direction: "asc" | "desc";
 }
