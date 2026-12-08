@@ -89,6 +89,8 @@ type PageSelectorProps = {
   resetTrigger: Date;
   /** Видна ли разметка */
   isVisible?: boolean;
+  /** Состояние загрузки основного контента */
+  isShowMoreLoading?: boolean;
 };
 
 /** Выбор страницы */
@@ -186,13 +188,13 @@ export default function PageSelector({
   return (
     <div
       className="page-selector"
-      style={{ display: isVisible ? "flex" : "none" }}
+      style={{ display: isVisible ? "flex" : "none", pointerEvents: isShowMoreLoading ? "none" : "auto", opacity: isShowMoreLoading ? 0.5 : 1 }}
     >
       <div className="page-selector__button-wrapper">
         <button
           className="page-selector__button-wrapper_button"
           onClick={handleShowMoreClick}
-          disabled={isShowMoreLoading}
+          disabled={isShowMoreLoading || currentPageNumber === pagesCount}
         >
           {isShowMoreLoading ? <Loader /> : "Показать больше"}
         </button>

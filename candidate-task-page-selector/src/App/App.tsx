@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
 import PageSelector from "./components/PageSelector/PageSelector";
+import Skeleton from "../UIKit/Skeleton/Skeleton";
 
 /** Демо-стенд: не является частью задания, ничего в этом файле менять не нужно */
 
@@ -27,6 +28,7 @@ function delay(ms: number) {
 }
 
 export default function App() {
+  const [isPending, setIsPending] = useState<boolean>(false);
   const [items, setItems] = useState<MockItem[]>([]);
   const [resetTrigger] = useState<Date>(new Date());
 
@@ -36,9 +38,11 @@ export default function App() {
 
   // Имитация запроса к бэкенду за страницей данных (с сетевой задержкой)
   const addItemsHandler = useCallback(async (page: number, size: number) => {
+    setIsPending(true);
     await delay(300 + Math.random() * 700);
     const newItems = generatePageItems(page, size);
     setItems((prev) => [...prev, ...newItems]);
+    setIsPending(false);
   }, []);
 
   return (
@@ -59,11 +63,14 @@ export default function App() {
           minHeight: 80,
         }}
       >
-        {items.length === 0 && <i>Нет загруженных элементов</i>}
+        {!isPending && items.length === 0 && <i>Нет загруженных элементов</i>}
         {items.map((item) => (
           <div key={item.id}>
             Элемент #{item.index} <b>(страница {item.page + 1})</b>
           </div>
+        ))}
+        {isPending && Array.from({ length: PART_SIZE }).map((_, i) => (
+          <Skeleton key={i} />
         ))}
       </div>
 
@@ -74,6 +81,7 @@ export default function App() {
         addItemsHandler={addItemsHandler}
         resetTrigger={resetTrigger}
         isVisible={true}
+        isShowMoreLoading={isPending}
       />
     </div>
   );

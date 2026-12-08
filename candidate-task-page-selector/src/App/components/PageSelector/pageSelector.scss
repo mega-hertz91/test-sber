@@ -35,6 +35,12 @@
       cursor: pointer;
     }
 
+    &_button:disabled {
+      background: #e9eaeb;
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     &_counter {
       grid-area: 1 / 3 / 2 / 4;
       justify-self: end;
