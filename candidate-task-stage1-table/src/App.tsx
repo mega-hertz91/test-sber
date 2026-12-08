@@ -17,7 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { StatusBage } from "@/components/status-bage"
-import { SortAsc, X } from "lucide-react"
+import { SortDesc, X } from "lucide-react"
 import { DEBOUNCE_DELAY } from "./consts"
 
 export function App() {
@@ -92,7 +92,7 @@ export function App() {
           <span className="sr-only">Loading...</span>
         </p>
       ) : (
-        <Table>
+        <Table className="rounded-lg overflow-hidden bg-secondary/10">
           <TableCaption>A list for users information</TableCaption>
           <TableHeader>
             <TableRow>
@@ -112,24 +112,16 @@ export function App() {
                 </Field>
               </TableHead>
               {users.at(0) &&
-                userKeys.map((key) => {
-                  if (key === "fullName" || key === "department") {
-                    return (
-                      <TableHead key={key} className="font-bold uppercase">
-                        {key}
-                        <Button variant="ghost" className="cursor-pointer">
-                          <SortAsc />
-                        </Button>
-                      </TableHead>
-                    )
-                  }
-
-                  return (
+                  userKeys.map((key) => (
                     <TableHead key={key} className="font-bold uppercase">
-                      {key}
+                      <div className="flex items-center justify-between">
+                        <p>{key}</p>
+                        <Button variant="ghost" className="cursor-pointer" aria-label={`Сортировать по ${key}`} title={`Сортировать по ${key}`}>
+                          <SortDesc />
+                        </Button>
+                      </div>
                     </TableHead>
-                  )
-                })}
+                ))}
             </TableRow>
           </TableHeader>
           <TableBody>
