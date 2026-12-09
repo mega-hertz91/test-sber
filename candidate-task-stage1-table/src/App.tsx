@@ -141,14 +141,28 @@ export function App() {
           </form>
         </div>
       </section>
-      {isPending ? (
+
+      {/** Конпонент спиннера */}
+      {isPending &&
         <p
           className="mx-auto my-40 size-12 animate-spin rounded-full border-3 border-primary border-t-transparent"
           role="status"
         >
           <span className="sr-only">Loading...</span>
         </p>
-      ) : (
+      }
+      {/** Конпонент спиннера */}
+
+      {/** Сообщение о пустом массиве */}
+      {!isPending && !users.length && (
+        <p className="mx-auto my-40 text-center text-2xl">
+          No users found.
+        </p>
+      )}
+      {/** Сообщение о пустом массиве */}
+
+      {/** Основная таблица */}
+      {!isPending && sortedUsers.length > 0 && (
         <Table className="overflow-hidden rounded-lg bg-primary/1.5 dark:bg-secondary container mx-auto ">
           <TableCaption>A list for users information</TableCaption>
           <TableHeader>
@@ -236,6 +250,7 @@ export function App() {
           </TableFooter>
         </Table>
       )}
+      {/** Основная таблица */}
     </main>
   )
 }
