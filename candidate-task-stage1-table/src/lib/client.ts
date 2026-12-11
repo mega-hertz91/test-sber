@@ -1,9 +1,14 @@
 import type { Response } from "@/types"
-import data from "../../data.json"
+import data from "../../data-10000.json"
 import { sleep } from "@/lib"
 
-export const api = async<T>(): Promise<Response<T>> => {
+export const api = async<T>({ controller }: { controller: AbortController }): Promise<Response<T>> => {
+  if (controller.signal.aborted) {
+    controller.abort()
+  }
+
   await sleep(760)
+
   return {
     success: true,
     data: data as T,

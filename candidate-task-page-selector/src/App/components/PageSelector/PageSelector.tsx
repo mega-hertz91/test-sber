@@ -243,6 +243,7 @@ export default function PageSelector({
           {getDisplayablePages().map((page) => {
             return (
               <button
+                key={page}
                 className={page == currentPageNumber ? "active-page" : ""}
                 onClick={() => handlePageClick(page - 1)}
               >
