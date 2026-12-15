@@ -7,6 +7,7 @@ import { MainTable } from "@/components/table"
 import { SearchBar } from "@/components/search-bar"
 
 import { DEBOUNCE_DELAY } from "./consts"
+import { Button } from "./components/ui/button"
 
 export function App() {
   const [isPending, setIsPending] = useState<boolean>(true)
@@ -28,11 +29,11 @@ export function App() {
 
         if (!success) return
 
-        if (search.length) {
+        if (searchValue.length) {
           const filteredUsers = data.filter(
             (user) =>
-              user.fullName.toLowerCase().includes(search.toLowerCase()) ||
-              user.department.toLowerCase().includes(search.toLowerCase())
+              user.fullName.toLowerCase().includes(searchValue.toLowerCase()) ||
+              user.department.toLowerCase().includes(searchValue.toLowerCase())
           )
           return setUsers(filteredUsers)
         }
@@ -71,6 +72,10 @@ export function App() {
         <span className="sr-only">Loading...</span>
       </p>}
       {!isPending && users.length > 0 && <MainTable users={users} />}
+      {!isPending && users.length === 0 && <div className="mx-auto my-40 text-center">
+        <p className="text-2xl mb-6">Нет пользователей</p>
+        <p> <Button variant="ghost" className="cursor-pointer" onClick={() => setSearch("")}>Сбросить параметры поиска</Button></p>
+      </div>}
     </main>
   )
 }

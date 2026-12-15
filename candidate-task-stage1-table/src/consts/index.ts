@@ -1,1 +1,1 @@
-export const DEBOUNCE_DELAY = 1000
+export const DEBOUNCE_DELAY = 700

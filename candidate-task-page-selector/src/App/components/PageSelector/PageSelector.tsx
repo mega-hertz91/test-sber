@@ -194,7 +194,7 @@ export default function PageSelector({
   return (
     <div
       className="page-selector"
-      style={{ display: isVisible ? "flex" : "none", pointerEvents: isShowMoreLoading ? "none" : "auto", opacity: isShowMoreLoading ? 0.5 : 1 }}
+      style={{ display: isVisible ? "flex" : "none" }}
     >
       <div className="page-selector__button-wrapper">
         <button

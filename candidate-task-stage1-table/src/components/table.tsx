@@ -8,29 +8,30 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { StatusBadge } from "@/components/status-badge"
-import { SortDesc } from "lucide-react"
+import { SortDesc, SortAsc } from "lucide-react"
+import { TableRow, TableHead, TableCell } from "./ui/table"
+
+const orderDirections: string[] = ['', 'asc', 'desc']
 
 export const MainTable = ({ users }: { users: User[] }) => {
   const [select, setSelect] = useState<User["id"][]>([])
-  const [sortOrder, setSortOrder] = useState<SortOrder>({
-    field: "id",
-    direction: "asc",
-  })
+  const [orderDirection, setOrderDirection] = useState<number>(0)
+  const [sortOrder, setSortOrder] = useState<SortOrder>({ field: "" as keyof User, direction: "" })
 
   /**
    * Метод сортировки по ключу. Если ключ совпадает с текущим, то меняем направление сортировки
    * @param key
    */
-  const handleSort = (key: keyof User) => {
+  const handleSort = (key: keyof User, direction: SortOrder['direction']) => {
     setSortOrder((prev) => {
       if (prev.field === key) {
         return {
           field: key,
-          direction: prev.direction === "asc" ? "desc" : "asc",
+          direction,
         }
       }
 
-      return { field: key, direction: "asc" }
+      return { field: key, direction }
     })
   }
 
@@ -46,7 +47,7 @@ export const MainTable = ({ users }: { users: User[] }) => {
    * Создаем единый источник правды для сортировки и стандартного потока
    */
   const sortedUsers = useMemo(() => {
-    if (!sortOrder.field) return users
+    if (!sortOrder.field || !sortOrder.direction) return users
 
     const sorted = [...users].sort((a, b) => {
       const fieldA = a[sortOrder.field!]
@@ -68,12 +69,12 @@ export const MainTable = ({ users }: { users: User[] }) => {
   return (
     <TableVirtuoso
       className="container mx-auto [&_table]:w-full"
-      style={{ height: "100vh", width: "100%"}}
+      style={{ height: "80vh", width: "100%"}}
       data={sortedUsers}
       components={components}
       fixedHeaderContent={() => (
-        <>
-          <th>
+        <TableRow>
+          <TableHead className="w-10">
             <Field orientation="horizontal" className="cursor-pointer">
               <Checkbox
                 id="items-all"
@@ -88,40 +89,40 @@ export const MainTable = ({ users }: { users: User[] }) => {
                 <p className="sr-only">Выбрать все</p>
               </FieldLabel>
             </Field>
-          </th>
+          </TableHead>
           {users.length &&
             userKeys.map((key) => (
-              <th
+              <TableHead
                 key={key}
                 className={cn("font-bold uppercase", {
-                  ["bg-primary/5"]: sortOrder.field === key,
+                  ["bg-primary/5"]: sortOrder.field === key && sortOrder.direction !== "",
                 })}
               >
                 <div className="flex items-center justify-between">
                   <p>{key}</p>
                   <Button
-                    variant="ghost"
-                    className="cursor-pointer"
+                    variant={`${sortOrder.field === key && sortOrder.direction !== "" ? "default" : "ghost"}`}
+                    className="cursor-pointer size-7"
                     aria-label={`Сортировать по ${key}`}
                     title={`Сортировать по ${key}`}
-                    onClick={() => handleSort(key)}
+                    onClick={() => {
+                      setOrderDirection((prev) => (prev + 1) % orderDirections.length)
+                      handleSort(key, orderDirections[(orderDirection + 1) % orderDirections.length] as SortOrder['direction'])
+                    }}
                   >
-                    <SortDesc
-                      className={cn("duration-150", {
-                        "rotate-180":
-                          sortOrder.field === key &&
-                          sortOrder.direction === "asc",
-                      })}
-                    />
+                    {sortOrder.field === key && sortOrder.direction === "asc" && <SortAsc fill="bg-primary" size={16} />}
+                    {sortOrder.field === key && sortOrder.direction === "desc" && <SortDesc size={16} />}
+                    {sortOrder.field === key && sortOrder.direction === "" && <SortAsc size={16} />}
+                    {sortOrder.field !== key && <SortAsc size={16} />}
                   </Button>
                 </div>
-              </th>
+              </TableHead>
             ))}
-        </>
+        </TableRow>
       )}
       itemContent={(_, item) => (
         <>
-          <td className="py-2">
+          <TableCell className="w-[5%]">
             <Field orientation="horizontal" className="cursor-pointer">
               <Checkbox
                 id={`items-${item.id}`}
@@ -137,13 +138,14 @@ export const MainTable = ({ users }: { users: User[] }) => {
                 <p className="sr-only">Выбрать</p>
               </FieldLabel>
             </Field>
-          </td>
+          </TableCell>
           {/** Обходим по кючам, чтобы поля были динамичческие в случае добавления других */}
           {userKeys.map((key) => (
-            <td
+            <TableCell
               key={key}
-              className={cn({
-                ["bg-primary/5"]: sortOrder.field === key,
+              className={cn("w-[22.5%]",{
+                ["bg-primary/5"]: sortOrder.field === key && sortOrder.direction !== "",
+                ["w-[5%]"]: key === "id",
               })}
             >
               {key === "status" ? (
@@ -151,7 +153,7 @@ export const MainTable = ({ users }: { users: User[] }) => {
               ) : (
                 item[key]
               )}
-            </td>
+            </TableCell>
           ))}
         </>
       )}

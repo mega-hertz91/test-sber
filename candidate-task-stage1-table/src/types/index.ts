@@ -16,5 +16,5 @@ export type Response<T> = {
 
 export type SortOrder = {
   field: keyof User;
-  direction: "asc" | "desc";
+  direction: "asc" | "desc" | '';
 }

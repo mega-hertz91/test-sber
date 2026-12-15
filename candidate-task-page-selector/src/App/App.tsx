@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect, useRef } from "react";
 import PageSelector from "./components/PageSelector/PageSelector";
 import Skeleton from "../UIKit/Skeleton/Skeleton";
 
@@ -33,6 +33,7 @@ export default function App() {
   const [partSize, setPartSize] = useState<number>(PART_SIZE);
   const [items, setItems] = useState<MockItem[]>([]);
   const [resetTrigger] = useState<Date>(new Date());
+  const controller = useRef<AbortController | null>(null);
 
   const clearItemsHandler = useCallback(() => {
     setItems([]);
@@ -40,20 +41,31 @@ export default function App() {
 
   // Имитация запроса к бэкенду за страницей данных (с сетевой задержкой)
   const addItemsHandler = useCallback(async (page: number, size: number, scroll: 'top' | 'bottom') => {
-    // Если список большой, то скроллим наверх, чтобы пользователь видел, что данные обновились
-    switch (scroll) {
-      case 'top':
-        window.scrollTo(0, 0);
-        break;
-      case 'bottom':
-        setTimeout(() => window.scrollTo(0, document.body.getClientRects()[0].bottom), 0)
-        break;
-    }
-
     setIsPending(true);
-    await delay(300 + Math.random() * 700);
-    setItems((prev) => [...prev, ...generatePageItems(page, size)]);
-    setIsPending(false);
+
+    if (controller.current) controller.current.abort();
+    controller.current = new AbortController();
+    const signal = controller.current.signal;
+
+    try {
+      await delay(300 + Math.random() * 700);
+
+      if (signal.aborted) {
+        return;
+      }
+
+      setItems((prev) => [...prev, ...generatePageItems(page, size)]);
+    } catch (error) {
+      if (signal.aborted) {
+        console.log("Request aborted");
+      } else {
+        console.error("Error fetching items:", error);
+      }
+    } finally {
+      if (!signal.aborted) {
+        setIsPending(false);
+      }
+    }
   }, []);
 
   return (
