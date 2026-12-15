@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useTransition } from "react"
 import { useDebounce } from "use-debounce"
 
 import { api } from "@/lib/"
@@ -14,6 +14,7 @@ export function App() {
   const [search, setSearch] = useState<string>("")
   const [searchValue] = useDebounce(search, DEBOUNCE_DELAY)
   const [users, setUsers] = useState<User[]>([])
+  const [_isPendingTransition, startTransition] = useTransition()
 
   /**
    *  Имитация запроса данных
@@ -48,7 +49,9 @@ export function App() {
       }
     }
 
-    fetchData()
+    startTransition(() => {
+      fetchData()
+    })
 
     return () => {
       controller.abort()
